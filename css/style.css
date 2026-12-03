@@ -407,3 +407,19 @@ p{text-wrap:pretty}
 }
 .h-esq{text-align:center}
 .h-nome{min-height:2.24em;display:flex;align-items:flex-end;justify-content:center}
+
+/* lançamento: filtro por furo, vazio, furos no card */
+.filtros.furos{margin-top:-18px;gap:4px 20px;align-items:baseline}
+.filtros.furos .f-rot{white-space:nowrap;flex:none;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-right:4px}
+.filtros.furos button{font-size:14px}
+.filtros[hidden]{display:none}
+.vazio{text-align:center;color:var(--ink2);font-size:15px;margin:8px auto 0}
+.prod-l{margin-top:14px;font-size:12px;letter-spacing:.06em;color:var(--ink2)}
+.prod-l+.prod-n{margin-top:4px}
+.hero.sem-joias .h-foto,.hero.sem-joias .h-info{display:none}
+@media (max-width:760px){
+  .loja .filtros.furos{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:0 18px;margin:-10px -18px 26px;padding:0 18px;scrollbar-width:none}
+  .loja .filtros.furos::-webkit-scrollbar{display:none}
+  .filtros.furos button{white-space:nowrap;flex:none}
+  .prod-l{margin-top:10px;font-size:11px}
+}

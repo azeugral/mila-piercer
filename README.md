@@ -21,3 +21,18 @@ Prévia em https://azeugral.github.io/mila-piercer/ (noindex). Feita a partir do
 - Hero enxuto: título + "Comprar na loja" / "Agendar perfuração" à esquerda, foto emoldurada no centro passando 12 joias a cada 2,4 s (pausa com o mouse em cima), nome + preço + "Comprar esta joia" (abre a joia) à direita.
 - História + agendamento logo acima de Dúvidas, com o retrato da pinça (post 001, fundo limpo).
 - Todas as fotos com moldura (passe-partout branco + filete dourado).
+
+## Pronto para a loja real (03/12)
+- Filtro **Por furo** na vitrine, montado sozinho a partir das tags `furo:<local>` da Nuvemshop (via Hub, campo `local`). Só aparece se houver 2 furos ou mais. O furo também aparece no card, na ficha e no hero ("Para hélix, flat ou conch").
+- Site blindado para dados reais: joia sem foto ou sem variação não entra; categoria vazia some; variação com mais de um atributo aparece inteira ("Dourado · 8 mm"); sem destaques, o hero usa as primeiras joias com estoque; esgotadas vão para o fim da vitrine; parcelas vêm da loja (1x = "no Pix ou cartão").
+- O aviso "Prévia" da vitrine some sozinho quando o catálogo vem do Hub.
+- Textos: sem retirada no estúdio (ela não quer); 2 dúvidas novas sobre a loja (joia não é para perfuração nova; compra, frete e rastreio).
+- Dados do negócio (schema.org) para o Google.
+
+## Para ir ao ar (quando a loja e o domínio existirem)
+1. Loja criada e app do Hub instalado (convite `ns:convite:<código>` → cliente `mila`). Conferir `https://hub.lrgz.com.br/v1/catalogo/mila`.
+2. `index.html`: `data-hub-loja="mila"`.
+3. Atualizar a cópia fixa `js/loja.js` com o catálogo real (reserva se o Hub cair), com `store.url` da loja.
+4. Domínio: arquivo `CNAME` com o domínio; no Registro.br, `A`/`AAAA` do GitHub Pages (185.199.108-111.153) e `CNAME www → azeugral.github.io`; ativar HTTPS no Pages.
+5. Trocar `noindex, nofollow` por indexação, `og:image` e `canonical` com URL absoluta do domínio, criar `robots.txt` e `sitemap.xml`.
+6. Ver de novo no celular (390 px) e testar uma compra até o checkout.
