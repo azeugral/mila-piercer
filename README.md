@@ -36,10 +36,3 @@ Prévia em https://azeugral.github.io/mila-piercer/ (noindex). Feita a partir do
 4. Domínio: arquivo `CNAME` com o domínio; no Registro.br, `A`/`AAAA` do GitHub Pages (185.199.108-111.153) e `CNAME www → azeugral.github.io`; ativar HTTPS no Pages.
 5. Trocar `noindex, nofollow` por indexação, `og:image` e `canonical` com URL absoluta do domínio, criar `robots.txt` e `sitemap.xml`.
 6. Ver de novo no celular (390 px) e testar uma compra até o checkout.
-
-## Provador "Monte seu projeto" (03/12)
-- Seção logo depois das joias (`#provador`). Desenho em traço (SVG, sem foto): orelha com 11 furos (hélix, mid-hélix, forward hélix, flat, rook, daith, conch, trágus, lóbulo 1–3) e tronco com mamilos e umbigo.
-- Tocar num furo lista as joias da loja que servem nele, pelas tags `furo:<local>` da Nuvemshop (mesmo campo `local` do filtro). Sem joia para o furo: "Quero indicação da Mila".
-- A joia aparece no desenho na cor da variação (prata ou dourado) e no formato do tipo: argola, cluster, ponto de luz ou pendente.
-- "Seu projeto": lista com preço, "Ver joia" (abre a ficha com o link da loja), total e parcelas; escolha "quero fazer / já tenho os furos"; envio pelo WhatsApp com a lista pronta.
-- Furos e posições em `SPOTS` (js/main.js). Nome do furo na tag precisa bater com `t` (sem diferença de acento/maiúscula): "furo:Hélix", "furo:Mid-hélix", "furo:Forward hélix", "furo:Mamilo", "furo:Umbigo"...
