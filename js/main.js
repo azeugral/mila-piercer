@@ -158,6 +158,140 @@
     md.hidden = true; $('[data-ck]').hidden = false;
   });
 
+  /* ---------- provador: monte o projeto tocando nos furos ---------- */
+  (function () {
+    var PV = $('[data-pv]'); if (!PV) return;
+    var SPOTS = {
+      orelha: [
+        { id: 'helix', nome: 'Hélix', t: ['hélix'], x: 222, y: 40 },
+        { id: 'mid', nome: 'Mid-hélix', t: ['mid-hélix', 'hélix'], x: 278, y: 112 },
+        { id: 'fhelix', nome: 'Forward hélix', t: ['forward hélix', 'hélix'], x: 114, y: 112 },
+        { id: 'flat', nome: 'Flat', t: ['flat'], x: 236, y: 104 },
+        { id: 'rook', nome: 'Rook', t: ['rook'], x: 172, y: 140 },
+        { id: 'daith', nome: 'Daith', t: ['daith'], x: 140, y: 198 },
+        { id: 'conch', nome: 'Conch', t: ['conch'], x: 180, y: 240 },
+        { id: 'tragus', nome: 'Trágus', t: ['trágus'], x: 122, y: 266 },
+        { id: 'lob1', nome: 'Lóbulo 1', t: ['lóbulo'], x: 152, y: 378 },
+        { id: 'lob2', nome: 'Lóbulo 2', t: ['lóbulo'], x: 178, y: 368 },
+        { id: 'lob3', nome: 'Lóbulo 3', t: ['lóbulo'], x: 204, y: 356 }
+      ],
+      corpo: [
+        { id: 'mam-e', nome: 'Mamilo esquerdo', t: ['mamilo'], x: 116, y: 166 },
+        { id: 'mam-d', nome: 'Mamilo direito', t: ['mamilo'], x: 204, y: 166 },
+        { id: 'umbigo', nome: 'Umbigo', t: ['umbigo'], x: 160, y: 286 }
+      ]
+    };
+    var norm = function (s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    var ouro = function (v) { return /dourad|ouro|gold|14k|18k|rose/i.test(v ? vNome(v) : ''); };
+    var aro = function (p) { return /argola|clicker|segment|ring/i.test(p.name.pt) || /argola/i.test(catNome(p)); };
+    var proj = {}, ordem = [], aba = 'orelha', atual = null, todasJ = false;
+    var passo = $('[data-pv-passo]'), box = $('[data-pv-projeto]'), lista = $('[data-pv-lista]');
+    var NSVG = 'http://www.w3.org/2000/svg';
+    function el(n, a) { var e = document.createElementNS(NSVG, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+    function serve(s) { return NS.products.filter(function (p) { return furos(p).some(function (f) { return s.t.some(function (t) { return norm(t) === norm(f); }); }); })
+      .sort(function (a, b) { return (estoque(b) ? 1 : 0) - (estoque(a) ? 1 : 0); }); }
+    function achar(id) { var r = null; Object.keys(SPOTS).forEach(function (k) { SPOTS[k].forEach(function (s) { if (s.id === id) r = s; }); }); return r; }
+
+    function desenha() {
+      Object.keys(SPOTS).forEach(function (k) {
+        var g = $('[data-pv-svg="' + k + '"] [data-pv-pontos]'); g.innerHTML = '';
+        SPOTS[k].forEach(function (s) {
+          var it = proj[s.id], pt = el('g', { 'class': 'pv-pt' + (atual === s ? ' on' : '') + (it ? ' tem' : ''), tabindex: 0, role: 'button', 'aria-label': s.nome + (it && it.p ? ': ' + it.p.name.pt : '') });
+          pt.appendChild(el('circle', { 'class': 'pv-hit', cx: s.x, cy: s.y, r: 17 }));
+          if (!it) pt.appendChild(el('circle', { 'class': 'pv-vazio', cx: s.x, cy: s.y, r: 6 }));
+          else if (!it.p) { pt.appendChild(el('circle', { 'class': 'pv-ind', cx: s.x, cy: s.y, r: 6 })); }
+          else {
+            var cor = ouro(it.v) ? '#a97d34' : '#6f747c', luz = ouro(it.v) ? '#ecd093' : '#eef0f2';
+            if (aro(it.p)) {
+              pt.appendChild(el('circle', { cx: s.x, cy: s.y + 9, r: 11, fill: 'none', stroke: cor, 'stroke-width': 3.4 }));
+              pt.appendChild(el('circle', { cx: s.x, cy: s.y + 9, r: 11, fill: 'none', stroke: luz, 'stroke-width': 1, 'stroke-dasharray': '3 5' }));
+            } else if (/pendente|pingente/i.test(it.p.name.pt) || s.id === 'umbigo') {
+              pt.appendChild(el('circle', { cx: s.x, cy: s.y - 8, r: 4.5, fill: luz, stroke: cor, 'stroke-width': 1.8 }));
+              pt.appendChild(el('path', { d: 'M' + s.x + ' ' + (s.y - 3) + ' L' + s.x + ' ' + (s.y + 8), stroke: cor, 'stroke-width': 1.6 }));
+              pt.appendChild(el('path', { d: 'M' + s.x + ' ' + (s.y + 8) + ' l-5 7 l5 9 l5 -9 z', fill: luz, stroke: cor, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }));
+            } else if (/cluster|navete|trinity/i.test(it.p.name.pt)) {
+              [[-8, 4], [0, -3], [8, 4]].forEach(function (d, i) { pt.appendChild(el('ellipse', { cx: s.x + d[0], cy: s.y + d[1], rx: 3.6, ry: 6, transform: 'rotate(' + (i - 1) * 32 + ' ' + (s.x + d[0]) + ' ' + (s.y + d[1]) + ')', fill: luz, stroke: cor, 'stroke-width': 1.6 })); });
+            } else {
+              pt.appendChild(el('circle', { cx: s.x, cy: s.y, r: 7.5, fill: luz, stroke: cor, 'stroke-width': 2.2 }));
+              pt.appendChild(el('circle', { cx: s.x - 2, cy: s.y - 2, r: 2.2, fill: '#fff' }));
+            }
+          }
+          if (atual === s) { var tx = el('text', { x: s.x > 230 ? s.x - 14 : s.x + 14, y: s.y - 12, 'text-anchor': s.x > 230 ? 'end' : 'start' }); tx.textContent = s.nome; pt.appendChild(tx); }
+          pt.addEventListener('click', function () { escolhe(s); });
+          pt.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolhe(s); } });
+          g.appendChild(pt);
+        });
+      });
+    }
+    function poe(s, p, v) {
+      if (!proj[s.id]) ordem.push(s.id);
+      proj[s.id] = { p: p, v: v || (p ? p.variants.filter(function (x) { return x.stock > 0; })[0] || p.variants[0] : null) };
+      tudo();
+    }
+    function tira(id) { delete proj[id]; ordem = ordem.filter(function (x) { return x !== id; }); tudo(); }
+    function escolhe(s) { if (atual !== s) todasJ = false; atual = s; tudo(); if (innerWidth < 761) passo.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    function painel() {
+      if (!atual) { passo.innerHTML = '<p class="pv-dica">Toque num dos pontos do desenho para escolher o furo.</p>'; return; }
+      var js = serve(atual), it = proj[atual.id];
+      var h = '<h3>' + esc(atual.nome) + '</h3><p class="pv-sub">' + (js.length ? (js.length === 1 ? '1 joia da loja serve aqui' : js.length + ' joias da loja servem aqui') : 'Ainda não tem joia para este furo na loja.') + '</p><div class="pv-joias">';
+      var LIM = 6;
+      js.forEach(function (p, i) {
+        if (!todasJ && i >= LIM && !(it && it.p === p)) return;
+        var est = estoque(p), on = it && it.p === p;
+        h += '<button type="button" class="pv-j' + (on ? ' on' : '') + '" data-i="' + i + '"' + (est ? '' : ' disabled') + '><img src="' + esc(p.images[0].src) + '" alt="" width="120" height="150" loading="lazy"><span class="pv-jn">' + esc(p.name.pt) + '</span><span class="pv-jp">' + (est ? brl(menor(p)) : 'Sem estoque') + '</span></button>';
+      });
+      h += '</div>';
+      if (!todasJ && js.length > LIM) h += '<button type="button" class="pv-vermais" data-vm>Ver as ' + js.length + ' joias para ' + esc(atual.nome.toLowerCase()) + '</button>';
+      if (it && it.p && it.p.variants.length > 1) {
+        h += '<div class="pv-var p-var">';
+        it.p.variants.forEach(function (v, i) { h += '<button type="button" data-v="' + i + '"' + (v.stock ? '' : ' disabled') + (v === it.v ? ' class="on"' : '') + '>' + esc(vNome(v)) + '</button>'; });
+        h += '</div>';
+      }
+      h += '<div class="pv-mais"><button type="button" class="pv-ind-b' + (it && !it.p ? ' on' : '') + '" data-ind>Quero indicação da Mila</button>' + (it ? '<button type="button" class="pv-tira" data-tira>Tirar deste furo</button>' : '') + '</div>';
+      passo.innerHTML = h;
+      $$('[data-i]', passo).forEach(function (b) { b.addEventListener('click', function () { poe(atual, js[+b.getAttribute('data-i')]); }); });
+      $$('[data-v]', passo).forEach(function (b) { b.addEventListener('click', function () { poe(atual, it.p, it.p.variants[+b.getAttribute('data-v')]); }); });
+      var vm = $('[data-vm]', passo); if (vm) vm.addEventListener('click', function () { todasJ = true; painel(); });
+      $('[data-ind]', passo).addEventListener('click', function () { poe(atual, null); });
+      var t = $('[data-tira]', passo); if (t) t.addEventListener('click', function () { tira(atual.id); });
+    }
+    function resumo() {
+      box.hidden = !ordem.length; lista.innerHTML = '';
+      var soma = 0;
+      ordem.forEach(function (id) {
+        var s = achar(id), it = proj[id], li = document.createElement('li');
+        if (it.p) soma += +it.v.price;
+        li.innerHTML = '<span class="pv-lf">' + esc(s.nome) + '</span><span class="pv-lj">' + (it.p ? esc(it.p.name.pt) + (it.p.variants.length > 1 ? ' <small>' + esc(vNome(it.v)) + '</small>' : '') : 'Indicação da Mila') + '</span>' +
+          '<span class="pv-lp">' + (it.p ? brl(it.v.price) : '') + '</span>' +
+          (it.p ? '<button type="button" class="pv-lv">Ver joia</button>' : '<span></span>') + '<button type="button" class="pv-lx" aria-label="Tirar ' + esc(s.nome) + '">×</button>';
+        if (it.p) $('.pv-lv', li).addEventListener('click', function () { abreProd(it.p); });
+        $('.pv-lx', li).addEventListener('click', function () { tira(id); });
+        $('.pv-lf', li).addEventListener('click', function () { if (aba !== achaAba(id)) troca(achaAba(id)); escolhe(s); });
+        lista.appendChild(li);
+      });
+      $('[data-pv-total]').textContent = soma ? 'Joias: ' + brl(soma) + (parc > 1 ? ' ou ' + parc + 'x de ' + brl(soma / parc) : '') : '';
+    }
+    function achaAba(id) { return SPOTS.orelha.some(function (s) { return s.id === id; }) ? 'orelha' : 'corpo'; }
+    function tudo() { desenha(); painel(); resumo(); }
+    function troca(a) {
+      aba = a; atual = null;
+      $$('[data-pv-aba]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-pv-aba') === a); });
+      $$('[data-pv-svg]').forEach(function (s) { s.toggleAttribute('hidden', s.getAttribute('data-pv-svg') !== a); });
+      tudo();
+    }
+    $$('[data-pv-aba]').forEach(function (b) { b.addEventListener('click', function () { troca(b.getAttribute('data-pv-aba')); }); });
+    $('[data-pv-limpa]').addEventListener('click', function () { proj = {}; ordem = []; atual = null; tudo(); });
+    $('[data-pv-enviar]').addEventListener('click', function () {
+      var l = ['Olá, Mila! Montei um projeto no site:', ''], soma = 0;
+      ordem.forEach(function (id) { var s = achar(id), it = proj[id]; if (it.p) soma += +it.v.price; l.push('• *' + s.nome + ':* ' + (it.p ? it.p.name.pt + (it.p.variants.length > 1 ? ' (' + vNome(it.v) + ')' : '') + ' · ' + brl(it.v.price) : 'quero indicação')); });
+      if (soma) l.push('', '*Joias:* ' + brl(soma));
+      var tp = $('input[name=pv-tipo]:checked'); if (tp) l.push('*Furos:* ' + tp.value);
+      l.push('', '(projeto montado no site)');
+      window.open(wa(l.join('\n')), '_blank');
+    });
+    tudo();
+  })();
+
   /* ---------- hero: vitrine enxuta, joias passando rápido ---------- */
   var H = $('[data-h]'), hImg = $('[data-h-img]'), hImg2 = $('[data-h-img2]'), hPts = $('[data-h-pontos]');
   var DEST = (NS.featured || []).map(function (h) { return NS.products.filter(function (p) { return p.handle.pt === h; })[0]; }).filter(Boolean);
